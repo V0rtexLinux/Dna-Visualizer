@@ -1,6 +1,6 @@
-import { Suspense, useRef, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls, Stars, Environment } from "@react-three/drei";
+import { OrbitControls, Stars } from "@react-three/drei";
 import { ChromosomeHelix } from "./ChromosomeHelix";
 import { GcBar } from "./GcBar";
 import { ChromosomeGeometry, parseFasta, buildAllChromosomes } from "@/lib/bdna";
@@ -20,11 +20,14 @@ function Scene({ chromosomes, colourMode, visibleChrs }: {
   return (
     <>
       <color attach="background" args={["#080812"]} />
-      <ambientLight intensity={0.6} />
-      <pointLight position={[200, 400, 200]} intensity={1.2} color="#ffffff" />
-      <pointLight position={[-300, -200, 100]} intensity={0.5} color="#4488ff" />
 
-      <Stars radius={1200} depth={80} count={3000} factor={5} fade speed={0.3} />
+      {/* Lighting for glossy tube look */}
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[300, 600, 400]}  intensity={2.0} color="#ffffff" castShadow={false} />
+      <directionalLight position={[-400, -200, 200]} intensity={0.8} color="#88bbff" />
+      <pointLight position={[0, 0, 600]} intensity={0.6} color="#ffffff" />
+
+      <Stars radius={1400} depth={90} count={2500} factor={5} fade speed={0.2} />
 
       {chromosomes.map((chr, i) => (
         <group key={chr.id}>
@@ -44,9 +47,9 @@ function Scene({ chromosomes, colourMode, visibleChrs }: {
         enableZoom
         enableRotate
         autoRotate
-        autoRotateSpeed={0.5}
-        minDistance={100}
-        maxDistance={3000}
+        autoRotateSpeed={0.4}
+        minDistance={80}
+        maxDistance={3500}
       />
     </>
   );
@@ -59,7 +62,6 @@ export function DNAScene({ fastaText, colourMode, visibleChrs, onLoaded }: Props
   useEffect(() => {
     if (!fastaText) return;
     setLoading(true);
-    // Slight defer so the "loading" UI renders first
     const id = setTimeout(() => {
       const records = parseFasta(fastaText);
       const chrs = buildAllChromosomes(records, 300, 200, 300);

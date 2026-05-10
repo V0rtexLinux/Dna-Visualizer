@@ -88,10 +88,10 @@ export function Sidebar({ chromosomes, colourMode, onColourMode, visibleChrs, on
           )}
           {colourMode === "base" && (
             <div className="space-y-1 mt-1">
-              <BaseRow base="A" color="#f34033" label="Adenina" />
-              <BaseRow base="T" color="#268cf8" label="Timina" />
-              <BaseRow base="G" color="#33c04d" label="Guanina" />
-              <BaseRow base="C" color="#ffbf08" label="Citosina" />
+              <BaseRow base="A" color="#f5cc00" label="Adenina" />
+              <BaseRow base="T" color="#22c040" label="Timina" />
+              <BaseRow base="C" color="#22ccee" label="Citosina" />
+              <BaseRow base="G" color="#ee2277" label="Guanina" />
             </div>
           )}
           {colourMode === "chain" && (
