@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: dna
+    description: DNA analysis operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,46 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /dna/analyze-region:
+    post:
+      operationId: analyzeRegion
+      tags: [dna]
+      summary: AI analysis of a genomic region
+      description: Uses local Ollama to generate a biological analysis of a chromosome region
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegionInput"
+      responses:
+        "200":
+          description: AI analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegionAnalysis"
+        "503":
+          description: Ollama not available
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /dna/ollama-status:
+    get:
+      operationId: ollamaStatus
+      tags: [dna]
+      summary: Check Ollama availability and loaded models
+      responses:
+        "200":
+          description: Ollama status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OllamaStatus"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +76,57 @@ components:
       required:
         - status
 
+    RegionInput:
+      type: object
+      required: [chrId, bpStart, bpEnd, gcContent, totalBp]
+      properties:
+        chrId:
+          type: string
+          description: Chromosome identifier
+        bpStart:
+          type: integer
+          description: Start base-pair position of the region
+        bpEnd:
+          type: integer
+          description: End base-pair position of the region
+        gcContent:
+          type: number
+          description: GC fraction for this region (0–1)
+        totalBp:
+          type: integer
+          description: Total base-pairs in this chromosome
+        domBase:
+          type: string
+          description: Most frequent base in this region
+
+    RegionAnalysis:
+      type: object
+      required: [analysis, model, regionLabel]
+      properties:
+        analysis:
+          type: string
+          description: AI-generated biological description of this region
+        model:
+          type: string
+          description: Ollama model used
+        regionLabel:
+          type: string
+          description: Human-readable region label
+
+    OllamaStatus:
+      type: object
+      required: [available, models]
+      properties:
+        available:
+          type: boolean
+        models:
+          type: array
+          items:
+            type: string
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

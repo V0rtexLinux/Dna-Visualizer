@@ -8,3 +8,36 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface RegionInput {
+  /** Chromosome identifier */
+  chrId: string;
+  /** Start base-pair position of the region */
+  bpStart: number;
+  /** End base-pair position of the region */
+  bpEnd: number;
+  /** GC fraction for this region (0–1) */
+  gcContent: number;
+  /** Total base-pairs in this chromosome */
+  totalBp: number;
+  /** Most frequent base in this region */
+  domBase?: string;
+}
+
+export interface RegionAnalysis {
+  /** AI-generated biological description of this region */
+  analysis: string;
+  /** Ollama model used */
+  model: string;
+  /** Human-readable region label */
+  regionLabel: string;
+}
+
+export interface OllamaStatus {
+  available: boolean;
+  models: string[];
+}
+
+export interface ErrorResponse {
+  error: string;
+}

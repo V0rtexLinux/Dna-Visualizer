@@ -1,32 +1,34 @@
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, useCallback } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Stars } from "@react-three/drei";
 import { ChromosomeHelix } from "./ChromosomeHelix";
 import { GcBar } from "./GcBar";
 import { ChromosomeGeometry, parseFasta, buildAllChromosomes } from "@/lib/bdna";
+import { HoverRegion } from "./HoverTooltip";
 
 interface Props {
   fastaText: string;
   colourMode: "gc" | "base" | "chain";
   visibleChrs: boolean[];
   onLoaded: (chrs: ChromosomeGeometry[]) => void;
+  onHover: (region: HoverRegion | null) => void;
 }
 
-function Scene({ chromosomes, colourMode, visibleChrs }: {
+function Scene({
+  chromosomes, colourMode, visibleChrs, onHover,
+}: {
   chromosomes: ChromosomeGeometry[];
   colourMode: "gc" | "base" | "chain";
   visibleChrs: boolean[];
+  onHover: (region: HoverRegion | null) => void;
 }) {
   return (
     <>
       <color attach="background" args={["#080812"]} />
-
-      {/* Lighting for glossy tube look */}
       <ambientLight intensity={0.5} />
       <directionalLight position={[300, 600, 400]}  intensity={2.0} color="#ffffff" castShadow={false} />
       <directionalLight position={[-400, -200, 200]} intensity={0.8} color="#88bbff" />
       <pointLight position={[0, 0, 600]} intensity={0.6} color="#ffffff" />
-
       <Stars radius={1400} depth={90} count={2500} factor={5} fade speed={0.2} />
 
       {chromosomes.map((chr, i) => (
@@ -36,6 +38,7 @@ function Scene({ chromosomes, colourMode, visibleChrs }: {
             colourMode={colourMode}
             chainIndex={i}
             visible={visibleChrs[i] ?? true}
+            onHover={onHover}
           />
           <GcBar chr={chr} visible={visibleChrs[i] ?? true} />
         </group>
@@ -55,7 +58,7 @@ function Scene({ chromosomes, colourMode, visibleChrs }: {
   );
 }
 
-export function DNAScene({ fastaText, colourMode, visibleChrs, onLoaded }: Props) {
+export function DNAScene({ fastaText, colourMode, visibleChrs, onLoaded, onHover }: Props) {
   const [chromosomes, setChromosomes] = useState<ChromosomeGeometry[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -71,6 +74,9 @@ export function DNAScene({ fastaText, colourMode, visibleChrs, onLoaded }: Props
     }, 50);
     return () => clearTimeout(id);
   }, [fastaText]);
+
+  // Stop auto-rotate while tooltip is showing so the user can inspect
+  const handlePointerMissed = useCallback(() => onHover(null), [onHover]);
 
   return (
     <div className="w-full h-full relative">
@@ -88,6 +94,7 @@ export function DNAScene({ fastaText, colourMode, visibleChrs, onLoaded }: Props
         camera={{ position: [0, 0, 900], fov: 45, near: 1, far: 8000 }}
         gl={{ antialias: true, alpha: false }}
         style={{ background: "#080812" }}
+        onPointerMissed={handlePointerMissed}
       >
         <Suspense fallback={null}>
           {!loading && chromosomes.length > 0 && (
@@ -95,6 +102,7 @@ export function DNAScene({ fastaText, colourMode, visibleChrs, onLoaded }: Props
               chromosomes={chromosomes}
               colourMode={colourMode}
               visibleChrs={visibleChrs}
+              onHover={onHover}
             />
           )}
         </Suspense>

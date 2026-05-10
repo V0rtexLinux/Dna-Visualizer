@@ -5,18 +5,27 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  ErrorResponse,
+  HealthStatus,
+  OllamaStatus,
+  RegionAnalysis,
+  RegionInput,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -92,6 +101,168 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Uses local Ollama to generate a biological analysis of a chromosome region
+ * @summary AI analysis of a genomic region
+ */
+export const getAnalyzeRegionUrl = () => {
+  return `/api/dna/analyze-region`;
+};
+
+export const analyzeRegion = async (
+  regionInput: RegionInput,
+  options?: RequestInit,
+): Promise<RegionAnalysis> => {
+  return customFetch<RegionAnalysis>(getAnalyzeRegionUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(regionInput),
+  });
+};
+
+export const getAnalyzeRegionMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeRegion>>,
+    TError,
+    { data: BodyType<RegionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof analyzeRegion>>,
+  TError,
+  { data: BodyType<RegionInput> },
+  TContext
+> => {
+  const mutationKey = ["analyzeRegion"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof analyzeRegion>>,
+    { data: BodyType<RegionInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return analyzeRegion(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AnalyzeRegionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof analyzeRegion>>
+>;
+export type AnalyzeRegionMutationBody = BodyType<RegionInput>;
+export type AnalyzeRegionMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary AI analysis of a genomic region
+ */
+export const useAnalyzeRegion = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeRegion>>,
+    TError,
+    { data: BodyType<RegionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof analyzeRegion>>,
+  TError,
+  { data: BodyType<RegionInput> },
+  TContext
+> => {
+  return useMutation(getAnalyzeRegionMutationOptions(options));
+};
+
+/**
+ * @summary Check Ollama availability and loaded models
+ */
+export const getOllamaStatusUrl = () => {
+  return `/api/dna/ollama-status`;
+};
+
+export const ollamaStatus = async (
+  options?: RequestInit,
+): Promise<OllamaStatus> => {
+  return customFetch<OllamaStatus>(getOllamaStatusUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getOllamaStatusQueryKey = () => {
+  return [`/api/dna/ollama-status`] as const;
+};
+
+export const getOllamaStatusQueryOptions = <
+  TData = Awaited<ReturnType<typeof ollamaStatus>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof ollamaStatus>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getOllamaStatusQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof ollamaStatus>>> = ({
+    signal,
+  }) => ollamaStatus({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof ollamaStatus>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type OllamaStatusQueryResult = NonNullable<
+  Awaited<ReturnType<typeof ollamaStatus>>
+>;
+export type OllamaStatusQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Check Ollama availability and loaded models
+ */
+
+export function useOllamaStatus<
+  TData = Awaited<ReturnType<typeof ollamaStatus>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof ollamaStatus>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getOllamaStatusQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

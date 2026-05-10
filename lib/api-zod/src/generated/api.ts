@@ -14,3 +14,35 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Uses local Ollama to generate a biological analysis of a chromosome region
+ * @summary AI analysis of a genomic region
+ */
+export const AnalyzeRegionBody = zod.object({
+  chrId: zod.string().describe("Chromosome identifier"),
+  bpStart: zod.number().describe("Start base-pair position of the region"),
+  bpEnd: zod.number().describe("End base-pair position of the region"),
+  gcContent: zod.number().describe("GC fraction for this region (0–1)"),
+  totalBp: zod.number().describe("Total base-pairs in this chromosome"),
+  domBase: zod
+    .string()
+    .optional()
+    .describe("Most frequent base in this region"),
+});
+
+export const AnalyzeRegionResponse = zod.object({
+  analysis: zod
+    .string()
+    .describe("AI-generated biological description of this region"),
+  model: zod.string().describe("Ollama model used"),
+  regionLabel: zod.string().describe("Human-readable region label"),
+});
+
+/**
+ * @summary Check Ollama availability and loaded models
+ */
+export const OllamaStatusResponse = zod.object({
+  available: zod.boolean(),
+  models: zod.array(zod.string()),
+});
