@@ -5,10 +5,10 @@ generated = []
 id = "NN9NlXf6L9lCs9grDZZ9Q"
 uri = "file://dna_preview.png"
 type = "image"
-title = "Preview Estático — Visualizador 3-D de DNA"
+title = "DNA 3-D PyMOL — Preview"
 
 [[outputs]]
 id = "nf6VU3aHp5HCS4glCF1np"
 uri = "file://dna_animation.gif"
 type = "image"
-title = "Visualizador 3-D de DNA — 5 Cromossomos com Marcações"
+title = "DNA 3-D PyMOL — Animação GIF"

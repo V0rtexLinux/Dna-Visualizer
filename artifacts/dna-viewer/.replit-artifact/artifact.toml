@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/dna-viewer/"
+title = "DNA 3D Viewer"
+version = "1.0.0"
+id = "artifacts/dna-viewer"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/dna-viewer/" ]
+localPort = 19336
+
+[services.development]
+run = "pnpm --filter @workspace/dna-viewer run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dna-viewer", "run", "build" ]
+publicDir = "artifacts/dna-viewer/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19336"
+BASE_PATH = "/dna-viewer/"

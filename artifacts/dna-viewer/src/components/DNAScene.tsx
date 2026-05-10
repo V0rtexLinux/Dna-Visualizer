@@ -1,0 +1,102 @@
+import { Suspense, useRef, useEffect, useState } from "react";
+import { Canvas } from "@react-three/fiber";
+import { OrbitControls, Stars, Environment } from "@react-three/drei";
+import { ChromosomeHelix } from "./ChromosomeHelix";
+import { GcBar } from "./GcBar";
+import { ChromosomeGeometry, parseFasta, buildAllChromosomes } from "@/lib/bdna";
+
+interface Props {
+  fastaText: string;
+  colourMode: "gc" | "base" | "chain";
+  visibleChrs: boolean[];
+  onLoaded: (chrs: ChromosomeGeometry[]) => void;
+}
+
+function Scene({ chromosomes, colourMode, visibleChrs }: {
+  chromosomes: ChromosomeGeometry[];
+  colourMode: "gc" | "base" | "chain";
+  visibleChrs: boolean[];
+}) {
+  return (
+    <>
+      <color attach="background" args={["#080812"]} />
+      <ambientLight intensity={0.6} />
+      <pointLight position={[200, 400, 200]} intensity={1.2} color="#ffffff" />
+      <pointLight position={[-300, -200, 100]} intensity={0.5} color="#4488ff" />
+
+      <Stars radius={1200} depth={80} count={3000} factor={5} fade speed={0.3} />
+
+      {chromosomes.map((chr, i) => (
+        <group key={chr.id}>
+          <ChromosomeHelix
+            chr={chr}
+            colourMode={colourMode}
+            chainIndex={i}
+            visible={visibleChrs[i] ?? true}
+          />
+          <GcBar chr={chr} visible={visibleChrs[i] ?? true} />
+        </group>
+      ))}
+
+      <OrbitControls
+        makeDefault
+        enablePan
+        enableZoom
+        enableRotate
+        autoRotate
+        autoRotateSpeed={0.5}
+        minDistance={100}
+        maxDistance={3000}
+      />
+    </>
+  );
+}
+
+export function DNAScene({ fastaText, colourMode, visibleChrs, onLoaded }: Props) {
+  const [chromosomes, setChromosomes] = useState<ChromosomeGeometry[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!fastaText) return;
+    setLoading(true);
+    // Slight defer so the "loading" UI renders first
+    const id = setTimeout(() => {
+      const records = parseFasta(fastaText);
+      const chrs = buildAllChromosomes(records, 300, 200, 300);
+      setChromosomes(chrs);
+      onLoaded(chrs);
+      setLoading(false);
+    }, 50);
+    return () => clearTimeout(id);
+  }, [fastaText]);
+
+  return (
+    <div className="w-full h-full relative">
+      {loading && (
+        <div className="absolute inset-0 flex items-center justify-center z-10 bg-[#080812]">
+          <div className="text-center">
+            <div className="inline-block w-12 h-12 border-2 border-blue-400 border-t-transparent rounded-full animate-spin mb-4" />
+            <p className="text-blue-300 text-sm font-mono">Construindo geometria B-DNA...</p>
+            <p className="text-[#445566] text-xs mt-1 font-mono">parâmetros dinucleotídeos Olson et al. 1998</p>
+          </div>
+        </div>
+      )}
+
+      <Canvas
+        camera={{ position: [0, 0, 900], fov: 45, near: 1, far: 8000 }}
+        gl={{ antialias: true, alpha: false }}
+        style={{ background: "#080812" }}
+      >
+        <Suspense fallback={null}>
+          {!loading && chromosomes.length > 0 && (
+            <Scene
+              chromosomes={chromosomes}
+              colourMode={colourMode}
+              visibleChrs={visibleChrs}
+            />
+          )}
+        </Suspense>
+      </Canvas>
+    </div>
+  );
+}
