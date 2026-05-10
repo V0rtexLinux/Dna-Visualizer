@@ -49,8 +49,7 @@ function Scene({
         enablePan
         enableZoom
         enableRotate
-        autoRotate
-        autoRotateSpeed={0.4}
+        autoRotate={false}
         minDistance={80}
         maxDistance={3500}
       />

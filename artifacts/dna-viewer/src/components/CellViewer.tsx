@@ -855,7 +855,7 @@ export function CellViewer({ chromosomes, parsedRecords, onClose }: Props) {
         )}
 
         <OrbitControls makeDefault enablePan enableZoom enableRotate
-          autoRotate autoRotateSpeed={0.3} minDistance={80} maxDistance={2000} />
+          autoRotate={false} minDistance={80} maxDistance={2000} />
       </>
     );
   }

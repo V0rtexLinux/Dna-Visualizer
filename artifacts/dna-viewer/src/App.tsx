@@ -8,7 +8,7 @@ import { CellViewer } from "@/components/CellViewer";
 import { ChromosomeGeometry, parseFasta, ParsedFasta } from "@/lib/bdna";
 import fastaRaw from "@assets/Vitisneuro_Stable_1778423456321.fasta?raw";
 
-const API_BASE = import.meta.env.BASE_URL;
+const API_BASE = "/";
 
 export default function App() {
   const [fastaText, setFastaText]           = useState<string>(fastaRaw);
