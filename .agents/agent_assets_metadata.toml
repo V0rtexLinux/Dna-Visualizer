@@ -1,0 +1,14 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "NN9NlXf6L9lCs9grDZZ9Q"
+uri = "file://dna_preview.png"
+type = "image"
+title = "Preview Estático — 3-D DNA"
+
+[[outputs]]
+id = "nf6VU3aHp5HCS4glCF1np"
+uri = "file://dna_animation.gif"
+type = "image"
+title = "Animação 3-D DNA — 5 Cromossomos + Formação Celular"
