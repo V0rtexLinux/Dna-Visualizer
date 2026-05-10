@@ -1,4 +1,5 @@
 import { ChromosomeGeometry } from "@/lib/bdna";
+import { FastaUpload } from "./FastaUpload";
 
 interface Props {
   chromosomes: ChromosomeGeometry[];
@@ -6,6 +7,12 @@ interface Props {
   onColourMode: (m: "gc" | "base" | "chain") => void;
   visibleChrs: boolean[];
   onToggle: (i: number) => void;
+  currentFasta: string;
+  onFastaLoad: (text: string, filename: string) => void;
+  onFastaReset: () => void;
+  onAnalyse: (i: number) => void;
+  onShowEvolution: () => void;
+  onShowCells: () => void;
 }
 
 const MODE_LABELS = {
@@ -20,10 +27,7 @@ function GcGradient() {
   return (
     <div
       className="h-3 w-full rounded mt-1 mb-0.5"
-      style={{
-        background:
-          "linear-gradient(to right, #144fff, #00cc66, #ff2200)",
-      }}
+      style={{ background: "linear-gradient(to right, #144fff, #00cc66, #ff2200)" }}
     />
   );
 }
@@ -38,7 +42,10 @@ function BaseRow({ base, color, label }: { base: string; color: string; label: s
   );
 }
 
-export function Sidebar({ chromosomes, colourMode, onColourMode, visibleChrs, onToggle }: Props) {
+export function Sidebar({
+  chromosomes, colourMode, onColourMode, visibleChrs, onToggle,
+  currentFasta, onFastaLoad, onFastaReset, onAnalyse, onShowEvolution, onShowCells,
+}: Props) {
   const totalBp = chromosomes.reduce((s, c) => s + c.totalBp, 0);
 
   return (
@@ -48,6 +55,40 @@ export function Sidebar({ chromosomes, colourMode, onColourMode, visibleChrs, on
         <h1 className="text-sm font-bold text-blue-200 tracking-wide">Visualizador 3-D de DNA</h1>
         <p className="text-[10px] text-[#445577] mt-0.5 font-mono">B-DNA · Olson et al. 1998</p>
       </div>
+
+      {/* Action buttons */}
+      <div className="px-4 py-3 border-b border-[#1a1a35] space-y-2">
+        {/* Cell Formation button */}
+        <button
+          onClick={onShowCells}
+          className="w-full flex items-center gap-2 py-2.5 px-3 rounded-lg bg-gradient-to-r from-[#0a2210] to-[#0a1820] border border-[#1a4020] hover:border-[#3a8040] hover:from-[#0d2c14] hover:to-[#0d2028] transition-all text-xs font-semibold text-green-200 group"
+        >
+          <span className="text-base shrink-0">🔬</span>
+          <div className="flex flex-col items-start min-w-0">
+            <span className="leading-tight">Formar Células</span>
+            <span className="text-[8px] text-green-500 font-normal leading-tight truncate w-full">
+              para ver o organismo completo de acordo com o DNA!
+            </span>
+          </div>
+        </button>
+
+        {/* Evolution button */}
+        <button
+          onClick={onShowEvolution}
+          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-gradient-to-r from-[#1a0a33] to-[#0a1a33] border border-[#3a2a55] hover:border-[#7a4aaa] hover:from-[#240d44] hover:to-[#0d2444] transition-all text-xs font-semibold text-purple-200 group"
+        >
+          <span className="text-base shrink-0">🧬</span>
+          <span>Evolução Darwiniana</span>
+          <span className="text-[10px] text-purple-400 ml-auto">7 etapas</span>
+        </button>
+      </div>
+
+      {/* FASTA Upload */}
+      <FastaUpload
+        currentFile={currentFasta}
+        onLoad={onFastaLoad}
+        onReset={onFastaReset}
+      />
 
       {/* Summary */}
       {chromosomes.length > 0 && (
@@ -116,28 +157,37 @@ export function Sidebar({ chromosomes, colourMode, onColourMode, visibleChrs, on
               const gcPct = (c.gcMean * 100).toFixed(1);
               const on = visibleChrs[i] ?? true;
               return (
-                <button
+                <div
                   key={c.id}
-                  onClick={() => onToggle(i)}
-                  className={`w-full text-left rounded px-2.5 py-2 text-[10px] transition-colors border ${
-                    on
-                      ? "bg-[#111228] border-[#223355] text-blue-100"
-                      : "bg-[#0d0d1c] border-[#151525] text-[#445566] opacity-60"
+                  className={`rounded border transition-colors ${
+                    on ? "bg-[#111228] border-[#223355]" : "bg-[#0d0d1c] border-[#151525] opacity-60"
                   }`}
                 >
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <span
-                      className="w-2 h-2 rounded-full flex-shrink-0"
-                      style={{ background: on ? CHAIN_HEX[i % CHAIN_HEX.length] : "#334" }}
-                    />
-                    <span className="font-semibold truncate">
-                      {c.id.replace("CHR_", "Chr ").replace(/_/g, " ")}
-                    </span>
+                  <button
+                    onClick={() => onToggle(i)}
+                    className="w-full text-left px-2.5 py-2 text-[10px]"
+                  >
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="w-2 h-2 rounded-full flex-shrink-0"
+                        style={{ background: on ? CHAIN_HEX[i % CHAIN_HEX.length] : "#334" }} />
+                      <span className={`font-semibold truncate ${on ? "text-blue-100" : "text-[#445566]"}`}>
+                        {c.id.replace("CHR_", "Chr ").replace(/_/g, " ")}
+                      </span>
+                    </div>
+                    <div className="pl-4 font-mono text-[#667799]">
+                      {c.totalBp.toLocaleString()} pb · GC {gcPct}%
+                    </div>
+                  </button>
+                  <div className="px-2.5 pb-2">
+                    <button
+                      onClick={(e) => { e.stopPropagation(); onAnalyse(i); }}
+                      className="w-full flex items-center justify-center gap-1.5 py-1 px-2 rounded bg-[#0d0d22] border border-[#2a2a55] hover:border-[#6644aa] hover:bg-[#110d2a] transition-all text-[9px] text-[#8877cc] hover:text-[#cc99ff] font-mono"
+                    >
+                      <span>⬡</span>
+                      <span>Analisar com IA</span>
+                    </button>
                   </div>
-                  <div className="pl-4 font-mono text-[#667799]">
-                    {c.totalBp.toLocaleString()} pb · GC {gcPct}%
-                  </div>
-                </button>
+                </div>
               );
             })}
           </div>

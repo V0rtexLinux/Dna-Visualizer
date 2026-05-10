@@ -18,21 +18,22 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Ollama: local LLM"
+args = "DNA 3D Viewer — Inicializar Tudo"
 
 [[workflows.workflow]]
-name = "Ollama: local LLM"
+name = "DNA 3D Viewer — Inicializar Tudo"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "OLLAMA_MODELS=/home/runner/ollama_tmp/models /home/runner/ollama_tmp/bin/ollama serve"
+args = "bash scripts/start-all.sh"
+waitForPort = 5000
 
 [workflows.workflow.metadata]
-outputType = "console"
+outputType = "webview"
 
 [agent]
-stack = "PNPM_WORKSPACE"
+stack = "BEST_EFFORT_FALLBACK"
 expertMode = true
 
 [postMerge]
@@ -44,12 +45,12 @@ channel = "stable-25_05"
 packages = ["cairo", "ffmpeg-full", "freetype", "ghostscript", "gobject-introspection", "gtk3", "lcms2", "libimagequant", "libjpeg", "libtiff", "libwebp", "libxcrypt", "openjpeg", "pkg-config", "qhull", "tcl", "tk", "xsimd", "zlib"]
 
 [[ports]]
-localPort = 8080
-externalPort = 8080
+localPort = 5000
+externalPort = 80
 
 [[ports]]
-localPort = 8081
-externalPort = 8081
+localPort = 8080
+externalPort = 8080
 
 [[ports]]
 localPort = 19336
